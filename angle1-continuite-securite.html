@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPOS — بيع بلا توقف حتى فقطع الانترنت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D0D0D;
+    --ink-2:#1A1A1A;
+    --paper:#FFFFFF;
+    --paper-2:#F5F5F5;
+    --brass:#D81E2C;
+    --brass-light:#E8434F;
+    --terracotta:#A30E1A;
+    --emerald:#000000;
+    --text-dark:#111111;
+    --text-light:#FFFFFF;
+    --muted:#555555;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:var(--paper);
+    color:var(--text-dark);
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4,.display{font-family:'Cairo', sans-serif;}
+  a{text-decoration:none; color:inherit;}
+  ul{list-style:none;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+  img{max-width:100%; display:block;}
+  .container{max-width:1140px; margin:0 auto; padding:0 24px;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:700; letter-spacing:.5px;
+    color:var(--brass); background:rgba(216,30,44,.12);
+    padding:6px 14px; border-radius:999px; margin-bottom:16px;
+  }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    padding:16px 30px; border-radius:12px; font-weight:800; font-size:16px;
+    transition:transform .15s ease, box-shadow .15s ease; white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-brass{background:var(--brass); color:var(--ink); box-shadow:0 8px 24px rgba(216,30,44,.35);}
+  .btn-brass:hover{background:var(--brass-light); box-shadow:0 10px 28px rgba(216,30,44,.5);}
+  .btn-outline{background:transparent; border:2px solid rgba(255,255,255,.4); color:var(--text-light);}
+  .btn-outline:hover{border-color:var(--brass); color:var(--brass);}
+  .btn-emerald{background:var(--emerald); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.35);}
+  .btn-emerald:hover{filter:brightness(1.08);}
+  .btn-block{width:100%;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(13,13,13,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(216,30,44,.25);
+  }
+  .topbar-inner{display:flex; align-items:center; justify-content:space-between; padding:14px 24px; max-width:1140px; margin:0 auto;}
+  .logo{display:flex; align-items:center; gap:10px; color:var(--text-light); font-weight:900; font-size:20px;}
+  .logo-mark{width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--brass),var(--terracotta)); display:flex; align-items:center; justify-content:center; font-family:'Cairo'; font-weight:900; color:var(--ink); font-size:16px;}
+  .topbar .btn{padding:10px 18px; font-size:14px;}
+
+  /* ===== HERO ===== */
+  .hero{
+    background:radial-gradient(circle at 20% 0%, #2A0A0A 0%, var(--ink) 55%);
+    color:var(--text-light);
+    padding:64px 0 90px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:''; position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(216,30,44,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(216,30,44,.06) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse at center, black 0%, transparent 75%);
+    pointer-events:none;
+  }
+  .hero-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; position:relative; z-index:1;}
+  .hero h1{font-size:44px; font-weight:900; line-height:1.35; margin-bottom:20px;}
+  .hero h1 span{color:var(--brass);}
+  .hero p.lead{font-size:18px; color:rgba(255,255,255,.8); margin-bottom:30px; max-width:520px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:34px;}
+  .trust-row{display:flex; gap:26px; flex-wrap:wrap;}
+  .trust-item{display:flex; flex-direction:column;}
+  .trust-item b{font-family:'Cairo'; font-size:24px; color:var(--brass);}
+  .trust-item span{font-size:13px; color:rgba(255,255,255,.65);}
+
+  /* receipt mockup — signature element */
+  .receipt-wrap{display:flex; justify-content:center; position:relative;}
+  .receipt{
+    width:280px; background:#FFFFFF; color:#111111;
+    border-radius:6px; padding:22px 20px 30px;
+    box-shadow:0 30px 60px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.03);
+    font-family:'Cairo', monospace; font-size:13px;
+    transform:rotate(-3deg);
+    position:relative;
+  }
+  .receipt::before{
+    content:''; position:absolute; left:0; right:0; bottom:-10px; height:20px;
+    background:
+      linear-gradient(135deg, #FFFFFF 50%, transparent 50%) 0 0/10px 10px repeat-x,
+      linear-gradient(-135deg, #FFFFFF 50%, transparent 50%) 0 0/10px 10px repeat-x;
+  }
+  .receipt-head{text-align:center; border-bottom:1px dashed #cccccc; padding-bottom:10px; margin-bottom:10px;}
+  .receipt-head b{font-size:16px; font-weight:900;}
+  .receipt-head small{display:block; color:#888888; margin-top:2px; font-family:'Tajawal';}
+  .receipt-line{display:flex; justify-content:space-between; font-size:12.5px; padding:3px 0; font-family:'Tajawal';}
+  .receipt-total{display:flex; justify-content:space-between; border-top:1px dashed #cccccc; margin-top:10px; padding-top:10px; font-weight:900; font-size:15px;}
+  .receipt-badge{
+    position:absolute; top:-14px; left:-14px; background:var(--terracotta); color:#fff;
+    font-family:'Cairo'; font-weight:800; font-size:12px; padding:8px 12px; border-radius:8px;
+    transform:rotate(-3deg); box-shadow:0 8px 18px rgba(163,14,26,.5);
+  }
+  .receipt-live{font-size:11px; color:var(--emerald); font-weight:700; text-align:center; margin-top:8px; font-family:'Tajawal';}
+  .receipt-live::before{content:'● '; }
+
+  /* ===== SECTION HELPERS ===== */
+  section{padding:80px 0;}
+  .section-head{text-align:center; max-width:640px; margin:0 auto 50px;}
+  .section-head h2{font-size:32px; font-weight:900; color:var(--ink); margin-bottom:14px;}
+  .section-head p{color:var(--muted); font-size:16.5px;}
+
+  /* ===== PAIN POINTS ===== */
+  .pains{background:var(--paper-2);}
+  .pain-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  .pain-card{
+    background:#fff; border-radius:var(--radius); padding:28px 24px;
+    border:1px solid rgba(0,0,0,.05);
+  }
+  .pain-icon{font-size:26px; margin-bottom:14px;}
+  .pain-card h3{font-size:17px; margin-bottom:8px; color:var(--terracotta);}
+  .pain-card p{font-size:14.5px; color:var(--muted);}
+
+  /* ===== FEATURES ===== */
+  .feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  .feat-card{
+    padding:30px 24px; border-radius:var(--radius);
+    background:#fff; box-shadow:0 6px 24px rgba(13,13,13,.06);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .feat-card:hover{transform:translateY(-6px); box-shadow:0 16px 34px rgba(13,13,13,.12);}
+  .feat-num{
+    width:42px; height:42px; border-radius:10px; background:var(--ink); color:var(--brass);
+    display:flex; align-items:center; justify-content:center; font-family:'Cairo'; font-weight:900;
+    margin-bottom:16px; font-size:16px;
+  }
+  .feat-card h3{font-size:18px; margin-bottom:8px;}
+  .feat-card p{font-size:14.5px; color:var(--muted);}
+
+  /* ===== HOW IT WORKS ===== */
+  .steps{background:var(--ink); color:var(--text-light);}
+  .steps .section-head h2{color:var(--text-light);}
+  .steps .section-head p{color:rgba(255,255,255,.65);}
+  .step-row{display:grid; grid-template-columns:repeat(3,1fr); gap:30px; position:relative;}
+  .step{text-align:center; position:relative;}
+  .step-circle{
+    width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--brass),var(--brass-light));
+    color:var(--ink); font-family:'Cairo'; font-weight:900; font-size:22px;
+    display:flex; align-items:center; justify-content:center; margin:0 auto 18px;
+  }
+  .step h3{font-size:17px; margin-bottom:8px;}
+  .step p{font-size:14px; color:rgba(255,255,255,.6);}
+
+  /* ===== SOCIAL PROOF ===== */
+  .proof-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  .testi{background:#fff; border-radius:var(--radius); padding:26px; border:1px solid rgba(0,0,0,.05);}
+  .stars{color:var(--brass); font-size:15px; margin-bottom:10px;}
+  .testi p{font-size:14.5px; color:var(--text-dark); margin-bottom:16px;}
+  .testi-author{display:flex; align-items:center; gap:10px;}
+  .avatar{width:38px; height:38px; border-radius:50%; background:var(--paper-2); display:flex; align-items:center; justify-content:center; font-family:'Cairo'; font-weight:800; color:var(--ink);}
+  .testi-author b{display:block; font-size:14px;}
+  .testi-author span{font-size:12.5px; color:var(--muted);}
+
+  /* ===== PRICING / OFFER ===== */
+  .offer{background:linear-gradient(135deg,#2A0A0A,var(--ink)); color:var(--text-light); border-radius:24px; padding:46px; position:relative; overflow:hidden;}
+  .offer::before{content:''; position:absolute; width:320px; height:320px; background:radial-gradient(circle, rgba(216,30,44,.25), transparent 70%); top:-100px; left:-100px;}
+  .offer-inner{position:relative; z-index:1; display:grid; grid-template-columns:1fr auto; gap:30px; align-items:center;}
+  .offer h2{font-size:28px; margin-bottom:10px;}
+  .offer p{color:rgba(255,255,255,.75); margin-bottom:18px; max-width:440px;}
+  .countdown{display:flex; gap:10px; margin-bottom:20px;}
+  .cd-box{background:rgba(255,255,255,.08); border:1px solid rgba(216,30,44,.35); border-radius:10px; padding:10px 14px; text-align:center; min-width:64px;}
+  .cd-box b{display:block; font-family:'Cairo'; font-size:22px; color:var(--brass);}
+  .cd-box span{font-size:11px; color:rgba(255,255,255,.6);}
+  .price-card{background:#fff; color:var(--text-dark); border-radius:18px; padding:32px 30px; text-align:center; min-width:260px;}
+  .price-old{color:var(--muted); text-decoration:line-through; font-size:15px;}
+  .price-new{font-family:'Cairo'; font-size:40px; font-weight:900; color:var(--ink); margin:6px 0;}
+  .price-new small{font-size:15px; font-weight:700; color:var(--muted);}
+  .price-tag{background:var(--terracotta); color:#fff; display:inline-block; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; margin-bottom:10px;}
+
+  /* ===== FUNNEL FORM ===== */
+  .funnel{background:var(--paper-2);}
+  .funnel-box{
+    max-width:600px; margin:0 auto; background:#fff; border-radius:22px;
+    box-shadow:0 20px 60px rgba(13,13,13,.12); overflow:hidden;
+  }
+  .funnel-progress{display:flex; background:var(--paper);}
+  .funnel-progress .bar{flex:1; height:6px; background:var(--paper-2); position:relative;}
+  .funnel-progress .bar.active{background:var(--brass);}
+  .funnel-body{padding:38px 34px;}
+  .funnel-step{display:none;}
+  .funnel-step.active{display:block; animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .funnel-step h3{font-size:21px; margin-bottom:6px;}
+  .funnel-step .hint{color:var(--muted); font-size:14px; margin-bottom:24px;}
+  .opt-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px;}
+  .opt{
+    border:2px solid var(--paper-2); border-radius:12px; padding:16px 14px; text-align:center;
+    font-weight:700; font-size:14.5px; transition:all .15s ease;
+  }
+  .opt:hover{border-color:var(--brass-light);}
+  .opt.selected{border-color:var(--brass); background:rgba(216,30,44,.08); color:var(--ink);}
+  .field{margin-bottom:18px;}
+  .field label{display:block; font-size:13.5px; font-weight:700; margin-bottom:7px; color:var(--muted);}
+  .field input{
+    width:100%; padding:14px 16px; border-radius:10px; border:2px solid var(--paper-2);
+    font-family:inherit; font-size:15px; background:var(--paper);
+  }
+  .field input:focus{outline:none; border-color:var(--brass);}
+  .funnel-nav{display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:12px;}
+  .link-back{font-size:14px; color:var(--muted); font-weight:700;}
+  .success{text-align:center; padding:10px 0;}
+  .success-icon{width:64px; height:64px; border-radius:50%; background:rgba(0,0,0,.1); color:var(--emerald); display:flex; align-items:center; justify-content:center; font-size:30px; margin:0 auto 18px;}
+
+  /* ===== FAQ ===== */
+  .faq-item{border-bottom:1px solid var(--paper-2); padding:20px 0;}
+  .faq-q{display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-weight:800; font-size:16px;}
+  .faq-q .plus{font-size:22px; color:var(--brass); transition:transform .2s ease;}
+  .faq-item.open .plus{transform:rotate(45deg);}
+  .faq-a{max-height:0; overflow:hidden; transition:max-height .3s ease; font-size:14.5px; color:var(--muted); padding-top:0;}
+  .faq-item.open .faq-a{max-height:200px; padding-top:12px;}
+
+  /* ===== FOOTER ===== */
+  footer{background:var(--ink); color:rgba(255,255,255,.6); padding:36px 0; text-align:center; font-size:13.5px;}
+  footer b{color:var(--text-light);}
+
+  /* ===== FLOATING ===== */
+  .float-wa{
+    position:fixed; bottom:22px; left:22px; z-index:60;
+    width:58px; height:58px; border-radius:50%; background:var(--emerald); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+    box-shadow:0 10px 26px rgba(0,0,0,.45);
+    animation:pulse 2.4s infinite;
+  }
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,0,0,.5);} 70%{box-shadow:0 0 0 14px rgba(0,0,0,0);} 100%{box-shadow:0 0 0 0 rgba(0,0,0,0);}}
+  .sticky-cta{
+    position:fixed; bottom:0; right:0; left:0; z-index:55; display:none;
+    background:var(--ink); padding:12px 16px; border-top:1px solid rgba(216,30,44,.3);
+  }
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr; text-align:center;}
+    .hero p.lead{margin:0 auto 30px;}
+    .hero-ctas{justify-content:center;}
+    .trust-row{justify-content:center;}
+    .receipt-wrap{margin-top:20px;}
+    .pain-grid,.feat-grid,.step-row,.proof-grid{grid-template-columns:1fr;}
+    .offer-inner{grid-template-columns:1fr;}
+    .opt-grid{grid-template-columns:1fr;}
+    .sticky-cta{display:block;}
+    body{padding-bottom:70px;}
+    .hero h1{font-size:32px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo"><span class="logo-mark">SP</span> SmartPOS</div>
+    <a href="#funnel" class="btn btn-brass">جرّب دابا مجانا</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">🔌 خدام حتى بلا انترنت</span>
+      <h1>قطع الانترنت ما بقاش مشكل… <span>بيع بلا توقف</span> فأي ظرف</h1>
+      <p class="lead">SmartPOS خدام 100% حتى فغياب الواي فاي — البيع كيكمل عادي، والمعطيات كتتسنكرونيزا وحدها ملي يرجع الاتصال. صفر ضياع فالمبيعات، صفر توقف.</p>
+      <div class="hero-ctas">
+        <a href="#funnel" class="btn btn-brass">بغيت تجربة مجانية ⟵</a>
+        <a href="#demo" class="btn btn-outline">شوف كيفاش خدام أوفلاين</a>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item"><b>100%</b><span>خدام بلا انترنت</span></div>
+        <div class="trust-item"><b>0</b><span>مبيعات ضايعة فالانقطاع</span></div>
+        <div class="trust-item"><b>+1200</b><span>تاجر واثق فينا</span></div>
+      </div>
+    </div>
+    <div class="receipt-wrap">
+      <div class="receipt">
+        <div class="receipt-badge">مباع بلا انترنت ✓</div>
+        <div class="receipt-head">
+          <b>SmartPOS</b>
+          <small>محل التاجر • وضعية أوفلاين</small>
+        </div>
+        <div class="receipt-line"><span>قهوة + كرواسون</span><span>28.00</span></div>
+        <div class="receipt-line"><span>عصير برتقال</span><span>15.00</span></div>
+        <div class="receipt-line" id="rline3"><span>ساندويتش</span><span>22.00</span></div>
+        <div class="receipt-total"><span>المجموع</span><span id="rtotal">65.00 د.م</span></div>
+        <div class="receipt-live" id="rlive">مبيعات اليوم: 342 د.م</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section class="pains" id="demo">
+  <div class="container">
+    <div class="section-head">
+      <h2>واش قطع الانترنت كيوقفك فالبيع؟</h2>
+      <p>هادي هي أكبر مشكلة كتقلق التجار المغاربة — كاسيسة كتهبط ملي كيهبط الواي فاي</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-icon">📡</div>
+        <h3>قطع الانترنت = ضياع البيع</h3>
+        <p>ملي كيطيح الواي فاي، الكاسيسة كتوقف، والزبون كيبقى واقف، وبيع كامل كيضيع.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">⏱️</div>
+        <h3>التوقف فأوقات الذروة</h3>
+        <p>غالبا الانقطاع كيوقع فالساعات لي فيهم أكثر زبناء — وهاد الوقت غالي بزاف.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">🗂️</div>
+        <h3>خوف على ضياع المعطيات</h3>
+        <p>كتخاف تضيع عليك مبيعات ولا معطيات الزبناء ملي يوقع مشكل فالاتصال.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">شنو كيقدم ليك SmartPOS</span>
+      <h2>كلشي فأداة واحدة سهلة</h2>
+      <p>بلا ما تحتاج فورماسيون كبيرة، فريقك غادي يتعلم فبضع دقايق</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-num">1</div><h3>خدام بلا انترنت 100%</h3><p>البيع كيكمل عادي حتى فانقطاع الواي فاي، صفر توقف صفر بيع ضايع.</p></div>
+      <div class="feat-card"><div class="feat-num">2</div><h3>سنكرونيزاسيون أوتوماتيكية</h3><p>ملي يرجع الاتصال، المعطيات كتتسنكرونيزا وحدها بلا ما تديرو والو.</p></div>
+      <div class="feat-card"><div class="feat-num">3</div><h3>حفظ آمن للمعطيات</h3><p>المبيعات والمخزون محفوظين محليا، حتى ملي يوقع مشكل فالشبكة.</p></div>
+      <div class="feat-card"><div class="feat-num">4</div><h3>بيع فثانية</h3><p>واجهة بسيطة، البيع كيتسجل فضغطة وحدة حتى من الهاتف.</p></div>
+      <div class="feat-card"><div class="feat-num">5</div><h3>فاتورة نظامية</h3><p>فواتير متوافقة مع TVA و ICE، جاهزة للطباعة أو PDF، حتى فوضعية أوفلاين.</p></div>
+      <div class="feat-card"><div class="feat-num">6</div><h3>دعم فني بالدارجة</h3><p>فريق دعم مغربي كيجاوبك بسرعة ملي عندك سؤال على الاتصال أو غيرو.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="steps">
+  <div class="container">
+    <div class="section-head">
+      <h2>كيفاش غادي تبدا؟</h2>
+      <p>ثلاث خطوات وتكون خدام</p>
+    </div>
+    <div class="step-row">
+      <div class="step"><div class="step-circle">1</div><h3>تواصل معانا</h3><p>عبّي الفورم تحت وفريقنا غادي يتصل بيك فأقل من ساعة.</p></div>
+      <div class="step"><div class="step-circle">2</div><h3>تهيئة سريعة</h3><p>كنجهزو ليك المنتجات والأسعار ديالك، بلا ما تخرج من المحل.</p></div>
+      <div class="step"><div class="step-circle">3</div><h3>بدا تبيع</h3><p>من غير ما تقلق، رهنك تبدا تسجل مبيعاتك مباشرة.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">تجار كيثقو فينا</span>
+      <h2>شنو كيقولو حتى هوما</h2>
+    </div>
+    <div class="proof-grid">
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <p>"من ملي بدلت لـ SmartPOS، ولّيت نعرف بالضبط شحال ربحت كل نهار. ماشي ولو من هاد الحاجة."</p>
+        <div class="testi-author"><div class="avatar">ي.ب</div><div><b>ياسين بنعلي</b><span>صاحب مقهى — الرباط</span></div></div>
+      </div>
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <p>"المخزون كيبان ليا مباشرة، ما بقيتش نضيع وقت فالجرد اليدوي."</p>
+        <div class="testi-author"><div class="avatar">س.ح</div><div><b>سعاد حمدي</b><span>محل ملابس — مراكش</span></div></div>
+      </div>
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <p>"الفاتورة كتخرج نظامية ومتوافقة، والدعم التقني كيجاوب بزربة."</p>
+        <div class="testi-author"><div class="avatar">ع.ك</div><div><b>عادل كريمي</b><span>سوبيرات — الدار البيضاء</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFER -->
+<section>
+  <div class="container">
+    <div class="offer">
+      <div class="offer-inner">
+        <div>
+          <span class="eyebrow" style="background:rgba(216,30,44,.18)">🔥 عرض محدود</span>
+          <h2>خصم 30% على أول 3 أشهر</h2>
+          <p>العرض صالح غير لأول 50 تاجر يسجل هاد الأسبوع. تهيئة مجانية + تكوين الفريق بلا زيادة.</p>
+          <div class="countdown" id="countdown">
+            <div class="cd-box"><b id="cd-h">00</b><span>ساعة</span></div>
+            <div class="cd-box"><b id="cd-m">00</b><span>دقيقة</span></div>
+            <div class="cd-box"><b id="cd-s">00</b><span>ثانية</span></div>
+          </div>
+          <a href="#funnel" class="btn btn-brass">نبغي هاد العرض</a>
+        </div>
+        <div class="price-card">
+          <span class="price-tag">وفّر 30%</span>
+          <div class="price-old">299 د.م / الشهر</div>
+          <div class="price-new">209<small> د.م / الشهر</small></div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:0;">بلا التزام، خصك تلغي فأي وقت</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNNEL FORM -->
+<section class="funnel" id="funnel">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">آخر خطوة</span>
+      <h2>بغيتي تجربة مجانية؟ عبّي هاد الفورم</h2>
+      <p>غادي نتصلو بيك فأقل من ساعة باش نجهزو ليك SmartPOS</p>
+    </div>
+
+    <div class="funnel-box">
+      <div class="funnel-progress">
+        <div class="bar active" data-bar="1"></div>
+        <div class="bar" data-bar="2"></div>
+        <div class="bar" data-bar="3"></div>
+      </div>
+      <div class="funnel-body">
+
+        <!-- STEP 1 -->
+        <div class="funnel-step active" data-step="1">
+          <h3>شنو نوع التجارة ديالك؟</h3>
+          <p class="hint">باش نجهزو ليك الإعدادات المناسبة</p>
+          <div class="opt-grid" id="biz-opts">
+            <div class="opt" data-val="مقهى / مطعم">☕ مقهى / مطعم</div>
+            <div class="opt" data-val="محل ملابس">👕 محل ملابس</div>
+            <div class="opt" data-val="سوبيريت / بقالة">🛒 سوبيريت / بقالة</div>
+            <div class="opt" data-val="خدمات / أخرى">💼 خدمات / أخرى</div>
+          </div>
+          <div class="funnel-nav">
+            <span></span>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="funnel-step" data-step="2">
+          <h3>فأي مدينة كاين المحل؟</h3>
+          <p class="hint">عندنا فريق تركيب فأغلب المدن المغربية</p>
+          <div class="opt-grid" id="city-opts">
+            <div class="opt" data-val="الدار البيضاء">الدار البيضاء</div>
+            <div class="opt" data-val="الرباط">الرباط</div>
+            <div class="opt" data-val="مراكش">مراكش</div>
+            <div class="opt" data-val="مدينة أخرى">مدينة أخرى</div>
+          </div>
+          <div class="funnel-nav">
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="funnel-step" data-step="3">
+          <h3>باقي شوية وكملتي 🎉</h3>
+          <p class="hint">عطينا رقمك ونتصلو بيك دابا</p>
+          <div class="field">
+            <label>الاسم الكامل</label>
+            <input type="text" id="f-name" placeholder="مثلا: محمد العلوي">
+          </div>
+          <div class="field">
+            <label>رقم الهاتف</label>
+            <input type="tel" id="f-phone" placeholder="06 XX XX XX XX">
+          </div>
+          <div class="funnel-nav">
+            <button class="btn btn-emerald" id="submit-form">أرسل الطلب ✓</button>
+          </div>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="funnel-step" data-step="4">
+          <div class="success">
+            <div class="success-icon">✓</div>
+            <h3>تم استلام طلبك بنجاح!</h3>
+            <p class="hint">فريق SmartPOS غادي يتصل بيك فأقل من ساعة. تقدر تواصل معانا دابا مباشرة عبر واتساب:</p>
+            <a href="#" id="wa-final" target="_blank" class="btn btn-emerald btn-block">تواصل عبر واتساب 💬</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="container" style="max-width:760px;">
+    <div class="section-head">
+      <h2>أسئلة كثر ما كتطرح</h2>
+    </div>
+    <div id="faq">
+      <div class="faq-item">
+        <div class="faq-q">واش خاصني معدات خاصة باش نخدم ب SmartPOS؟<span class="plus">+</span></div>
+        <div class="faq-a">لا، تقدر تخدم مباشرة من الهاتف ولا التابليت ديالك. المعدات الإضافية (طابعة، درج النقود) اختيارية.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">واش التطبيق كيخدم بلا انترنت؟<span class="plus">+</span></div>
+        <div class="faq-a">أيه، البيع كيكمل حتى فغياب الانترنت، والمعطيات كتتسنكرونيزا أوتوماتيكيا ملي يرجع الاتصال.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">واش الفاتورة متوافقة مع الضريبة المغربية؟<span class="plus">+</span></div>
+        <div class="faq-a">أيه، الفواتير كتحترم متطلبات TVA و ICE، وتقدر تصدرها PDF أو تطبعها مباشرة.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">شحال كتدوم التجربة المجانية؟<span class="plus">+</span></div>
+        <div class="faq-a">التجربة كتدوم 14 يوم بلا ما تعطي معطيات البطاقة البنكية.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p><b>SmartPOS</b> — الكاسيسة الذكية ديال التجار المغاربة</p>
+    <p style="margin-top:6px;">📞 05XX-XXXXXX &nbsp;•&nbsp; contact@smartpos.ma</p>
+  </div>
+</footer>
+
+<a class="float-wa" href="https://wa.me/212600000000?text=%D8%A8%D8%BA%D9%8A%D8%AA%20%D9%86%D8%AC%D8%B1%D8%A8%20SmartPOS" target="_blank" aria-label="واتساب">💬</a>
+
+<div class="sticky-cta">
+  <a href="#funnel" class="btn btn-brass btn-block">جرّب SmartPOS مجانا الآن</a>
+</div>
+
+<script>
+  // ---- Google Sheets integration ----
+  // 1. Deploie le script Apps Script fourni (voir google-apps-script.gs / README)
+  // 2. Colle ici l'URL de ton "Web App" Apps Script
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDu-oMYE-Q4g_c_2KKTcSK_ip0QSEyJQjplcDl56cE3dAKZpCxu7Q3-lwn-S9fPrRT/exec";
+  const PAGE_ID = "angle1-continuite-securite";
+
+  async function sendLeadToGoogleSheet(data){
+    if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("REMPLACE_PAR")) {
+      console.warn("GOOGLE_SCRIPT_URL non configurée — lead non envoyé à Google Sheets.");
+      return;
+    }
+    try{
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(data)
+      });
+    }catch(err){
+      console.error("Erreur envoi Google Sheets:", err);
+    }
+  }
+
+  // ---- Receipt live ticker (signature element) ----
+  const items = [
+    ["ساندويتش","22.00"], ["أتاي بالنعناع","10.00"], ["كيك شوكولا","18.00"],
+    ["مياه معدنية","5.00"], ["قهوة كريمة","14.00"]
+  ];
+  let total = 342;
+  setInterval(() => {
+    const it = items[Math.floor(Math.random()*items.length)];
+    document.getElementById('rline3').innerHTML = `<span>${it[0]}</span><span>${it[1]}</span>`;
+    total += Math.floor(Math.random()*30) + 8;
+    document.getElementById('rlive').textContent = `مبيعات اليوم: ${total} د.م`;
+  }, 2600);
+
+  // ---- Countdown ----
+  const endTime = Date.now() + (1000*60*60*11 + 1000*60*42);
+  function tick(){
+    const diff = Math.max(0, endTime - Date.now());
+    const h = Math.floor(diff/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.querySelector('.faq-q').addEventListener('click',()=>{
+      const open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!open) item.classList.add('open');
+    });
+  });
+
+  // ---- Funnel logic ----
+  const state = { biz:null, city:null, name:'', phone:'' };
+
+  function selectOpt(container, key, nextStep){
+    container.querySelectorAll('.opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        container.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+        opt.classList.add('selected');
+        state[key] = opt.dataset.val;
+        // Auto-advance to next step
+        setTimeout(()=> goStep(nextStep), 400);
+      });
+    });
+  }
+  selectOpt(document.getElementById('biz-opts'), 'biz', 2);
+  selectOpt(document.getElementById('city-opts'), 'city', 3);
+
+  function goStep(n){
+    document.querySelectorAll('.funnel-step').forEach(s=>s.classList.remove('active'));
+    document.querySelector(`.funnel-step[data-step="${n}"]`).classList.add('active');
+    document.querySelectorAll('.funnel-progress .bar').forEach(b=>{
+      b.classList.toggle('active', parseInt(b.dataset.bar) <= n);
+    });
+  }
+
+  document.getElementById('submit-form').addEventListener('click', ()=>{
+    const name = document.getElementById('f-name').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    if(!name || !phone){
+      alert('عافاك عمر الاسم ورقم الهاتف');
+      return;
+    }
+    // Demander l'approbation
+    if(!confirm(`هاد البيانات صحيحة؟\nالاسم: ${name}\nالهاتف: ${phone}`)){
+      return;
+    }
+    state.name = name; state.phone = phone;
+    const msg = encodeURIComponent(`السلام، سميتي ${name}، بغيت تجربة SmartPOS. نوع التجارة: ${state.biz}. المدينة: ${state.city}. الهاتف: ${phone}`);
+    document.getElementById('wa-final').href = `https://wa.me/212600000000?text=${msg}`;
+
+    sendLeadToGoogleSheet({
+      name: state.name,
+      phone: state.phone,
+      biz: state.biz || '',
+      city: state.city || '',
+      page: PAGE_ID,
+      date: new Date().toISOString()
+    });
+
+    goStep(4);
+    document.querySelectorAll('.funnel-progress .bar').forEach(b=> b.classList.add('active'));
+  });
+</script>
+</body>
+</html>
